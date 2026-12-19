@@ -434,7 +434,13 @@ class CloudEngine(InferenceEngine):
             try:
                 import openai
 
-                self._openai_client = openai.OpenAI()
+               self._openai_client = openai.OpenAI(
+    base_url=os.environ.get(
+        "OPENAI_BASE_URL",
+        "https://api.openai.com/v1"
+    ),
+    api_key=os.environ.get("OPENAI_API_KEY"),
+)
             except ImportError:
                 pass
         if os.environ.get("ANTHROPIC_API_KEY"):
