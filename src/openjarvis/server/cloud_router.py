@@ -80,6 +80,8 @@ def get_provider(model: str) -> str | None:
     # Provider-qualified IDs (e.g. "openai/gpt-oss-20b") still route to cloud.
     if model == "gpt-oss" or model.startswith(("gpt-oss:", "gpt-oss-")):
         return None
+    if model.startswith("nararouter/"):
+        return "nararouter"
     if any(model.startswith(p) for p in _OPENAI_PREFIXES):
         return "openai"
     if any(model.startswith(p) for p in _ANTHROPIC_PREFIXES):
@@ -380,7 +382,23 @@ async def stream_cloud(
     """Stream tokens from a cloud provider for the given model."""
     provider = get_provider(model)
 
-    if provider == "openai":
+    if provider == "nararouter":
+        nararouter_model = model.removeprefix("nararouter/")
+        nararouter_base = os.environ.get(
+            "OPENAI_BASE_URL",
+            "https://router.bynara.id/v1",
+        ).rstrip("/")
+        async for token in _stream_openai(
+            nararouter_model,
+            messages,
+            temperature,
+            max_tokens,
+            base_url=nararouter_base,
+            api_key_name="OPENAI_API_KEY",
+        ):
+            yield token
+
+    elif provider == "openai":
         async for token in _stream_openai(model, messages, temperature, max_tokens):
             yield token
 

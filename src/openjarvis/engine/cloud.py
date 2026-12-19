@@ -1,4 +1,4 @@
-"""Cloud inference engine.
+﻿"""Cloud inference engine.
 
 OpenAI, Anthropic, Google, MiniMax, DeepSeek, and Atlas Cloud API backends.
 """
@@ -55,7 +55,7 @@ PRICING: Dict[str, tuple[float, float]] = {
     "MiniMax-M2.5-highspeed": (0.60, 2.40),
     "deepseek-v4-flash": (0.27, 1.10),
     "deepseek-v4-pro": (0.55, 2.19),
-    # Atlas Cloud — an aggregator, so keys carry the "atlascloud/" routing
+    # Atlas Cloud â€” an aggregator, so keys carry the "atlascloud/" routing
     # prefix (same convention as OpenRouter below). Rates are USD per 1M
     # tokens, read from the gateway's own catalog: GET
     # https://api.atlascloud.ai/v1/models returns pricing.prompt /
@@ -120,7 +120,7 @@ _DEEPSEEK_MODELS = [
     "deepseek-v4-pro",
 ]
 
-# OpenRouter models — prefixed with "openrouter/" so they can be identified
+# OpenRouter models â€” prefixed with "openrouter/" so they can be identified
 _OPENROUTER_POPULAR = [
     "openrouter/auto",
     "openrouter/openai/gpt-4o",
@@ -132,11 +132,11 @@ _OPENROUTER_POPULAR = [
     "openrouter/qwen/qwen3-235b-a22b-2507",
 ]
 
-# Atlas Cloud models — prefixed with "atlascloud/" so they can be identified.
+# Atlas Cloud models â€” prefixed with "atlascloud/" so they can be identified.
 # Atlas Cloud is an OpenAI-compatible aggregator whose own model IDs are
 # already "vendor/model", so the prefix is what keeps
 # "atlascloud/anthropic/claude-*" from being routed to the Anthropic SDK.
-# The gateway serves many more than these — GET /v1/models lists what is
+# The gateway serves many more than these â€” GET /v1/models lists what is
 # currently routable, and any ID from there works as "atlascloud/<id>".
 _ATLASCLOUD_POPULAR = [
     "atlascloud/openai/gpt-4.1-mini",
@@ -149,7 +149,7 @@ _ATLASCLOUD_POPULAR = [
     "atlascloud/minimaxai/minimax-m2.5",
 ]
 
-# Codex models — prefixed with "codex/" for ChatGPT Plus/Pro subscribers.
+# Codex models â€” prefixed with "codex/" for ChatGPT Plus/Pro subscribers.
 # Uses the Responses API at chatgpt.com, not the standard OpenAI API.
 _CODEX_MODELS = [
     "codex/gpt-4o",
@@ -242,7 +242,7 @@ def _is_unsupported_temperature_error(exc: Exception) -> bool:
     Some models (e.g. gpt-5) only accept the default temperature and return
     ``code: unsupported_value`` for ``param: temperature`` (see #426, #1019). We
     can't enumerate every such model up front, so detect the error and retry
-    without temperature — mirroring the tools-400 retry in the local engines.
+    without temperature â€” mirroring the tools-400 retry in the local engines.
     """
     message = str(exc).lower()
     if "temperature" not in message:
@@ -498,7 +498,7 @@ class CloudEngine(InferenceEngine):
                 )
             except ImportError:
                 pass
-        # Codex — uses the OpenAI Responses API.
+        # Codex â€” uses the OpenAI Responses API.
         # Supports both standard API keys (api.openai.com) and ChatGPT
         # OAuth tokens (chatgpt.com) via OPENAI_CODEX_BASE_URL override.
         codex_token = os.environ.get("OPENAI_CODEX_API_KEY")
@@ -603,7 +603,7 @@ class CloudEngine(InferenceEngine):
         """Generate via Codex Responses API (ChatGPT Plus/Pro)."""
         if self._codex_client is None:
             raise EngineConnectionError(
-                "Codex client not available — set OPENAI_CODEX_API_KEY"
+                "Codex client not available â€” set OPENAI_CODEX_API_KEY"
             )
         actual_model = model.removeprefix("codex/")
         instructions, input_msgs = self._codex_build_input(messages)
@@ -677,7 +677,7 @@ class CloudEngine(InferenceEngine):
     ) -> Dict[str, Any]:
         if self._openai_client is None:
             raise EngineConnectionError(
-                "OpenAI client not available — set "
+                "OpenAI client not available â€” set "
                 "OPENAI_API_KEY and install "
                 "openjarvis[inference-cloud]"
             )
@@ -757,7 +757,7 @@ class CloudEngine(InferenceEngine):
     ) -> Dict[str, Any]:
         if self._anthropic_client is None:
             raise EngineConnectionError(
-                "Anthropic client not available — set "
+                "Anthropic client not available â€” set "
                 "ANTHROPIC_API_KEY and install "
                 "openjarvis[inference-cloud]"
             )
@@ -813,7 +813,7 @@ class CloudEngine(InferenceEngine):
         #   - thinking                   (Opus reasoning trace)
         # ``content_blocks`` keeps the full serialized list for trace
         # observability. ``tool_calls`` is the narrow caller-executable
-        # surface — only ``tool_use`` blocks (server_tool_use lives in
+        # surface â€” only ``tool_use`` blocks (server_tool_use lives in
         # content_blocks since Anthropic already ran it server-side).
         # ``tool_results`` aggregates both result kinds.
         content_parts: list[str] = []
@@ -883,7 +883,7 @@ class CloudEngine(InferenceEngine):
     ) -> Dict[str, Any]:
         if self._google_client is None:
             raise EngineConnectionError(
-                "Google client not available — set "
+                "Google client not available â€” set "
                 "GEMINI_API_KEY or GOOGLE_API_KEY and install "
                 "openjarvis[inference-google]"
             )
@@ -1040,7 +1040,7 @@ class CloudEngine(InferenceEngine):
     ) -> Dict[str, Any]:
         if self._openrouter_client is None:
             raise EngineConnectionError(
-                "OpenRouter client not available — set OPENROUTER_API_KEY"
+                "OpenRouter client not available â€” set OPENROUTER_API_KEY"
             )
         # Strip the "openrouter/" prefix to get the actual model ID
         actual_model = model.removeprefix("openrouter/")
@@ -1101,7 +1101,7 @@ class CloudEngine(InferenceEngine):
     ) -> Dict[str, Any]:
         if self._atlascloud_client is None:
             raise EngineConnectionError(
-                "Atlas Cloud client not available — set ATLASCLOUD_API_KEY"
+                "Atlas Cloud client not available â€” set ATLASCLOUD_API_KEY"
             )
         # Strip the "atlascloud/" prefix to get the gateway's own model ID.
         actual_model = model.removeprefix("atlascloud/")
@@ -1170,7 +1170,7 @@ class CloudEngine(InferenceEngine):
     ) -> Dict[str, Any]:
         if self._minimax_client is None:
             raise EngineConnectionError(
-                "MiniMax client not available — set MINIMAX_API_KEY"
+                "MiniMax client not available â€” set MINIMAX_API_KEY"
             )
         # MiniMax requires temperature in (0.0, 1.0]; clamp zero
         temperature = max(temperature, 0.01)
@@ -1225,7 +1225,7 @@ class CloudEngine(InferenceEngine):
     ) -> Dict[str, Any]:
         if self._deepseek_client is None:
             raise EngineConnectionError(
-                "DeepSeek client not available — set DEEPSEEK_API_KEY"
+                "DeepSeek client not available â€” set DEEPSEEK_API_KEY"
             )
         kwargs.pop("response_format", None)
         create_kwargs: Dict[str, Any] = {
@@ -1281,6 +1281,8 @@ class CloudEngine(InferenceEngine):
             max_tokens=max_tokens,
             **kwargs,
         )
+        if model.startswith("nararouter/"):
+            kw["model"] = model.removeprefix("nararouter/")
         if _is_codex_model(model):
             return self._generate_codex(messages, **kw)
         if _is_openrouter_model(model):
@@ -1312,6 +1314,8 @@ class CloudEngine(InferenceEngine):
             max_tokens=max_tokens,
             **kwargs,
         )
+        if model.startswith("nararouter/"):
+            kw["model"] = model.removeprefix("nararouter/")
         if _is_codex_model(model):
             async for token in self._stream_codex(messages, **kw):
                 yield token
@@ -1783,7 +1787,7 @@ class CloudEngine(InferenceEngine):
         Works for OpenAI, OpenRouter, Atlas Cloud, MiniMax, DeepSeek, and Codex.
         """
         if _is_codex_model(model):
-            # Codex uses Responses API — fall back to base stream_full wrapper
+            # Codex uses Responses API â€” fall back to base stream_full wrapper
             async for chunk in super().stream_full(
                 messages,
                 model=model,
@@ -1956,7 +1960,7 @@ class CloudEngine(InferenceEngine):
             # see.
             try:
                 final_msg = stream.get_final_message()
-            except Exception as exc:  # noqa: BLE001 — SDK shape varies
+            except Exception as exc:  # noqa: BLE001 â€” SDK shape varies
                 logger.debug("Anthropic stream.get_final_message() failed: %s", exc)
                 final_msg = None
             if final_msg is not None and getattr(final_msg, "content", None):
@@ -1990,6 +1994,8 @@ class CloudEngine(InferenceEngine):
             max_tokens=max_tokens,
             **kwargs,
         )
+        if model.startswith("nararouter/"):
+            kw["model"] = model.removeprefix("nararouter/")
         if _is_anthropic_model(model):
             async for chunk in self._stream_full_anthropic(messages, **kw):
                 yield chunk
@@ -2033,6 +2039,8 @@ class CloudEngine(InferenceEngine):
         ``generate``/``stream`` keep their OpenAI fall-through, so an
         explicitly-requested unknown cloud model still fails loudly at call time.
         """
+        if model.startswith("nararouter/"):
+            return self._openai_client
         if _is_codex_model(model):
             return self._codex_client
         if _is_openrouter_model(model):
@@ -2110,3 +2118,4 @@ class CloudEngine(InferenceEngine):
 
 
 __all__ = ["CloudEngine", "PRICING", "_annotate_anthropic_cache", "estimate_cost"]
+
